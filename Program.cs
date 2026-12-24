@@ -1,9 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace TeamProjectPart1
 {
@@ -11,13 +6,31 @@ namespace TeamProjectPart1
     {
         static void Main(string[] args)
         {
+            TestPerson();
+            Console.WriteLine();
+            MagazineDemo.Run();
+        }
+
+        static void TestPerson()
+        {
             try
             {
                 Console.Write("Введите число строк: ");
-                int nrow = int.Parse(Console.ReadLine());
+                int nrow;
+                if (!int.TryParse(Console.ReadLine(), out nrow) || nrow <= 0)
+                {
+                    Console.WriteLine("Введите положительное целое число строк.");
+                    return;
+                }
 
                 Console.Write("Введите число столбцов: ");
-                int ncolumn = int.Parse(Console.ReadLine());
+                int ncolumn;
+                if (!int.TryParse(Console.ReadLine(), out ncolumn) || ncolumn <= 0 ||
+                    (long)nrow * ncolumn > 1000000)
+                {
+                    Console.WriteLine("Нужны положительные размеры и не более 1 000 000 элементов.");
+                    return;
+                }
 
                 Person[] arr1 = new Person[nrow * ncolumn];
                 Person[,] arr2 = new Person[nrow, ncolumn];
@@ -64,7 +77,6 @@ namespace TeamProjectPart1
             {
                 Console.WriteLine($"{ex.InvalidDate} - ОШИБКА. {ex.Message}");
             }
-        
-    }
+        }
     }
 }
