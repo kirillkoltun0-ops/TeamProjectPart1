@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace TeamProjectPart1
 {
@@ -7,6 +7,8 @@ namespace TeamProjectPart1
         static void Main(string[] args)
         {
             TestPerson();
+            Console.WriteLine();
+            MagazineDemo.Run();
         }
 
         static void TestPerson()
