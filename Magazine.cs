@@ -20,7 +20,7 @@ class Magazine
         Tiraj=tiraj;
         Articles=articles;
     }
-    public Magazine() : this("Неизвестно", Frequency.Monthly, DateTime.Now, 0)
+    public Magazine() : this("Неизвестно", Frequency.Monthly, DateTime.Now, 0, Array.Empty<Article>())
     {
     }
     public string Name
@@ -59,7 +59,35 @@ class Magazine
             if (Articles == null || Articles.Length == 0)
                 return 0.0;
 
-            return Articles.Average(a => a.Rating);
+            return Articles.Average(a => a.Rate);
         }
+    }
+
+    public bool this[Frequency frequency] => FrequencyInfo == frequency;
+
+    public void AddArticles(params Article[] articles)
+    {
+        if (articles == null)
+            throw new ArgumentNullException(nameof(articles));
+
+        ArticleList = (ArticleList ?? Array.Empty<Article>()).Concat(articles).ToArray();
+    }
+
+    public virtual string ToShortString()
+    {
+        return $"Журнал «{Name}», периодичность: {FrequencyInfo}, дата: {ReleaseDate:dd.MM.yyyy}, " +
+               $"тираж: {Circulation}, средний рейтинг: {AverageRating:F2}";
+    }
+
+    public override string ToString()
+    {
+        var text = new StringBuilder(ToShortString());
+        if (ArticleList == null || ArticleList.Length == 0)
+            return text.AppendLine().Append("Статей нет").ToString();
+
+        foreach (Article article in ArticleList)
+            text.AppendLine().Append($"  «{article.Name}», {article._Person}, рейтинг: {article.Rate:F2}");
+
+        return text.ToString();
     }
 }
