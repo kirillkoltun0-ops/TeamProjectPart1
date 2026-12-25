@@ -20,7 +20,7 @@ class Magazine
         Tiraj=tiraj;
         Articles=articles;
     }
-    public Magazine() : this("Неизвестно", Frequency.Monthly, DateTime.Now, 0)
+    public Magazine() : this("Неизвестно", Frequency.Monthly, DateTime.Now, 0,new Article[0])
     {
     }
     public string Name
@@ -62,4 +62,21 @@ class Magazine
             return Articles.Average(a => a.Rating);
         }
     }
+    public bool this[Frequency frequency]
+{
+    get { return Inf == frequency; }
+}
+public void AddArticles(params Article[] articles)
+{
+    Articles = Articles.Concat(articles).ToArray();
+}
+public override string ToString()
+{
+    return $"{JName} {Inf} {Date} {Tiraj} {string.Join<Article>(" ", Articles)}";
+}
+
+public virtual string ToShortString()
+{
+    return $"{JName} {Inf} {Date} {Tiraj} {AverageRating}";
+}
 }
