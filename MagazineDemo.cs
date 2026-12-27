@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 
 namespace TeamProjectPart1
@@ -23,7 +23,7 @@ namespace TeamProjectPart1
             magazine.FrequencyInfo = Frequency.Weekly;
             magazine.ReleaseDate = new DateTime(2026, 12, 24);
             magazine.Circulation = 5000;
-            magazine.ArticleList = new[] { new Article(anna, "Звёзды", 4.5) };
+            magazine.AddArticles(new Article(anna, "Звёзды", 4.5));
             Console.WriteLine(magazine.ToString());
 
             Console.WriteLine("\n4. Журнал после добавления статей");
@@ -113,3 +113,4 @@ namespace TeamProjectPart1
         }
     }
 }
+
