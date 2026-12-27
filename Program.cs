@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace TeamProjectPart1
 {
@@ -6,77 +6,39 @@ namespace TeamProjectPart1
     {
         static void Main(string[] args)
         {
-            TestPerson();
-            Console.WriteLine();
-            MagazineDemo.Run();
-        }
+            Edition a = new Edition("Журнал", new DateTime(2026, 1, 1), 100);
+            Edition b = new Edition("Журнал", new DateTime(2026, 1, 1), 100);
+            Console.WriteLine("Ссылки равны: " + ReferenceEquals(a, b));
+            Console.WriteLine("Объекты равны: " + (a == b));
+            Console.WriteLine("Хэши: " + a.GetHashCode() + " " + b.GetHashCode());
+            try { a.Circulation = -1; }
+            catch (ArgumentOutOfRangeException e) { Console.WriteLine(e.Message); }
+            
+            Person editor = new Person("Anna", "Ivanova", new DateTime(1990, 1, 1));
+            Person idle = new Person("Oleg", "Ivanov", new DateTime(1991, 1, 1));
+            Person author = new Person("Ivan", "Petrov", new DateTime(1992, 1, 1));
+            Magazine m = new Magazine("Science", Frequency.Monthly, new DateTime(2026, 1, 1), 1000);
+            m.AddEditors(editor, idle);
+            m.AddArticles(new Article(editor, "Space", 4.5), new Article(author, "Stars", 3));
+            Console.WriteLine(m);
+            Console.WriteLine(m.Edition);
+            Magazine copy = (Magazine)m.DeepCopy();
+            m.Name = "Changed";
+            editor.FirstName = "Changed";
+            Console.WriteLine(m);
+            Console.WriteLine(copy);
+            Console.WriteLine("Rating > 3.5:");
+            foreach (Article x in m.ArticlesAbove(3.5)) Console.WriteLine(x);
+            Console.WriteLine("Name contains Space:");
+            foreach (Article x in m.ArticlesContaining("Space")) Console.WriteLine(x);
+            Console.WriteLine("Authors outside editorial staff:");
+            foreach (Article x in m) Console.WriteLine(x);
+            Console.WriteLine("Articles by editors:");
+            foreach (Article x in m.ArticlesByEditors()) Console.WriteLine(x);
+            Console.WriteLine("Editors without articles:");
+            foreach (Person x in m.EditorsWithoutArticles()) Console.WriteLine(x);
 
-        static void TestPerson()
-        {
-            try
-            {
-                Console.Write("Введите число строк: ");
-                int nrow;
-                if (!int.TryParse(Console.ReadLine(), out nrow) || nrow <= 0)
-                {
-                    Console.WriteLine("Введите положительное целое число строк.");
-                    return;
-                }
 
-                Console.Write("Введите число столбцов: ");
-                int ncolumn;
-                if (!int.TryParse(Console.ReadLine(), out ncolumn) || ncolumn <= 0 ||
-                    (long)nrow * ncolumn > 1000000)
-                {
-                    Console.WriteLine("Нужны положительные размеры и не более 1 000 000 элементов.");
-                    return;
-                }
-
-                Person[] arr1 = new Person[nrow * ncolumn];
-                Person[,] arr2 = new Person[nrow, ncolumn];
-                Person[][] arr3 = new Person[nrow][];
-
-                for (int i = 0; i < nrow; i++)
-                    arr3[i] = new Person[ncolumn];
-
-                for (int i = 0; i < nrow * ncolumn; i++)
-                    arr1[i] = new Person();
-
-                for (int i = 0; i < nrow; i++)
-                {
-                    for (int j = 0; j < ncolumn; j++)
-                    {
-                        arr2[i, j] = new Person();
-                        arr3[i][j] = new Person();
-                    }
-                }
-
-                int t1 = Environment.TickCount;
-                for (int i = 0; i < nrow * ncolumn; i++)
-                    arr1[i].FirstName = "Иван";
-                t1 = Environment.TickCount - t1;
-
-                int t2 = Environment.TickCount;
-                for (int i = 0; i < nrow; i++)
-                    for (int j = 0; j < ncolumn; j++)
-                        arr2[i, j].FirstName = "Иван";
-                t2 = Environment.TickCount - t2;
-
-                int t3 = Environment.TickCount;
-                for (int i = 0; i < nrow; i++)
-                    for (int j = 0; j < ncolumn; j++)
-                        arr3[i][j].FirstName = "Иван";
-                t3 = Environment.TickCount - t3;
-
-                Console.WriteLine($"\nЧисло строк: {nrow}, число столбцов: {ncolumn}");
-                Console.WriteLine($"Одномерный массив: {t1} мс");
-                Console.WriteLine($"Двумерный прямоугольный массив: {t2} мс");
-                Console.WriteLine($"Двумерный ступенчатый массив: {t3} мс");
-            }
-            catch(DateTimeException ex)
-            {
-                Console.WriteLine($"{ex.InvalidDate} - ОШИБКА. {ex.Message}");
-            }
         }
     }
 }
