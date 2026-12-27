@@ -1,93 +1,204 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
+﻿using System;
+using System.Collections;
+using TeamProjectPart1;
 
-
-class Magazine
+class Magazine : Edition, IRateAndCopy, IEnumerable
 {
-    private string JName;
-    private Frequency Inf;
-    private DateTime Date;
-    private int Tiraj;
-    private Article[] Articles;
-    public Magazine(string Jname,Frequency inf,DateTime date,int tiraj, Article[] articles)
+    private Frequency frequency;
+    private ArrayList articles = new ArrayList();
+    private ArrayList editors = new ArrayList();
+
+    public Magazine(string name, Frequency frequency, DateTime date, int circulation)
+        : base(name, date, circulation)
     {
-        JName=Jname;
-        Inf=inf;
-        Date=date;
-        Tiraj=tiraj;
-        Articles=articles;
+        this.frequency = frequency;
     }
-    public Magazine() : this("Неизвестно", Frequency.Monthly, DateTime.Now, 0, Array.Empty<Article>())
+
+    public Magazine() : this("Unknown", Frequency.Monthly, DateTime.Now, 0)
     {
     }
-    public string Name
+
+    public Magazine(string name, Frequency frequency, DateTime date,
+                    int circulation, Article[] items)
+        : this(name, frequency, date, circulation)
     {
-        get { return JName; }
-        set { JName = value; }
+        AddArticles(items);
     }
 
     public Frequency FrequencyInfo
     {
-        get{ return Inf; }
-        set{ Inf = value; }
+        get { return frequency; }
+        set { frequency = value; }
     }
 
-    public DateTime ReleaseDate
+    public ArrayList ArticleList
     {
-        get { return Date; }
-        set { Date = value; }
+        get { return articles; }
+        set { articles = value; }
     }
 
-    public int Circulation
+    public ArrayList EditorList
     {
-        get { return Tiraj; }
-        set { Tiraj = value; }
+        get { return editors; }
+        set { editors = value; }
     }
 
-    public Article[] ArticleList
+    public bool this[Frequency requestedFrequency]
     {
-        get { return Articles; }
-        set { Articles = value; }
+        get { return frequency == requestedFrequency; }
     }
+
     public double AverageRating
     {
         get
         {
-            if (Articles == null || Articles.Length == 0)
-                return 0.0;
+            if (articles.Count == 0)
+            {
+                return 0;
+            }
 
-            return Articles.Average(a => a.Rate);
+            double sum = 0;
+            foreach (Article article in articles)
+            {
+                sum += article.Rate;
+            }
+
+            return sum / articles.Count;
         }
     }
 
-    public bool this[Frequency frequency] => FrequencyInfo == frequency;
-
-    public void AddArticles(params Article[] articles)
+    public double Rating
     {
-        if (articles == null)
-            throw new ArgumentNullException(nameof(articles));
+        get { return AverageRating; }
+    }
 
-        ArticleList = (ArticleList ?? Array.Empty<Article>()).Concat(articles).ToArray();
+    public void AddArticles(params Article[] newArticles)
+    {
+        articles.AddRange(newArticles);
+    }
+
+    public void AddEditors(params Person[] newEditors)
+    {
+        editors.AddRange(newEditors);
+    }
+
+    public Edition Edition
+    {
+        get
+        {
+            return new Edition(Name, ReleaseDate, Circulation);
+        }
+        set
+        {
+            Name = value.Name;
+            ReleaseDate = value.ReleaseDate;
+            Circulation = value.Circulation;
+        }
     }
 
     public virtual string ToShortString()
     {
-        return $"Журнал «{Name}», периодичность: {FrequencyInfo}, дата: {ReleaseDate:dd.MM.yyyy}, " +
-               $"тираж: {Circulation}, средний рейтинг: {AverageRating:F2}";
+        string result = base.ToString();
+        result += " Frequency: " + frequency;
+        result += " Average rating: " + AverageRating;
+        return result;
     }
 
     public override string ToString()
     {
-        var text = new StringBuilder(ToShortString());
-        if (ArticleList == null || ArticleList.Length == 0)
-            return text.AppendLine().Append("Статей нет").ToString();
+        string result = ToShortString();
 
-        foreach (Article article in ArticleList)
-            text.AppendLine().Append($"  «{article.Name}», {article._Person}, рейтинг: {article.Rate:F2}");
+        result += "\nArticles:";
+        foreach (Article article in articles)
+        {
+            result += "\n" + article;
+        }
 
-        return text.ToString();
+        result += "\nEditors:";
+        foreach (Person editor in editors)
+        {
+            result += "\n" + editor;
+        }
+
+        return result;
+    }
+
+    public override object DeepCopy()
+    {
+        Magazine copy = new Magazine(Name, frequency, ReleaseDate, Circulation);
+
+        foreach (Article article in articles)
+        {
+            copy.articles.Add(article.DeepCopy());
+        }
+
+        foreach (Person editor in editors)
+        {
+            copy.editors.Add(editor.DeepCopy());
+        }
+
+        return copy;
+    }
+
+    public IEnumerable ArticlesAbove(double rating)
+    {
+        foreach (Article article in articles)
+        {
+            if (article.Rate > rating)
+            {
+                yield return article;
+            }
+        }
+    }
+
+    public IEnumerable ArticlesContaining(string text)
+    {
+        foreach (Article article in articles)
+        {
+            if (article.Name != null && article.Name.Contains(text))
+            {
+                yield return article;
+            }
+        }
+    }
+
+    public IEnumerable ArticlesByEditors()
+    {
+        foreach (Article article in articles)
+        {
+            if (editors.Contains(article._Person))
+            {
+                yield return article;
+            }
+        }
+    }
+
+    private bool HasArticles(Person editor)
+    {
+        foreach (Article article in articles)
+        {
+            if (article._Person == editor)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public IEnumerable EditorsWithoutArticles()
+    {
+        foreach (Person editor in editors)
+        {
+            if (!HasArticles(editor))
+            {
+                yield return editor;
+            }
+        }
+    }
+
+    public IEnumerator GetEnumerator()
+    {
+        return new MagazineEnumerator(articles, editors);
     }
 }
