@@ -59,7 +59,7 @@ namespace TeamProjectPart1
             Article[,] rectangular = new Article[rows, columns];
             Article[][] jagged = new Article[rows][];
 
-            // Все три массива ссылаются на одни и те же статьи в одном порядке.
+            
             for (int i = 0; i < rows; i++)
             {
                 jagged[i] = new Article[columns];
@@ -102,7 +102,7 @@ namespace TeamProjectPart1
 
         static void Measure(string name, int passes, Func<double> sumRatings)
         {
-            sumRatings(); // Первый вызов для прогрева, до начала измерения.
+            sumRatings();
             double total = 0;
             Stopwatch timer = Stopwatch.StartNew();
             for (int i = 0; i < passes; i++)
